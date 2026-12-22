@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102f55">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap">
+  <title>Centro | Chamados</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <section id="login-screen" class="login-screen" aria-labelledby="login-title" hidden>
+    <form id="login-form" class="login-panel" novalidate>
+      <div class="login-brand">
+        <span class="brand-icon" aria-hidden="true">✳</span>
+        <strong>Centro</strong>
+      </div>
+      <span class="eyebrow">PORTAL DE SUPORTE</span>
+      <h1 id="login-title">Bem-vindo ao Centro</h1>
+      <p id="login-subtitle">Entre para acessar seus chamados e solicitações.</p>
+
+      <label for="login-name" id="login-name-label">Usuário</label>
+      <input id="login-name" name="name" autocomplete="username" maxlength="100" placeholder="Digite seu usuário" required>
+      <div id="signup-department-field" hidden>
+        <label for="signup-department" class="login-password-label">Setor</label>
+        <input id="signup-department" name="setor" maxlength="100" autocomplete="off" placeholder="Ex.: Financeiro" required disabled>
+      </div>
+
+      <label for="login-password" class="login-password-label">Senha</label>
+      <input id="login-password" type="password" autocomplete="current-password" maxlength="256" placeholder="Digite sua senha" required>
+      <div id="signup-fields" hidden>
+        <span class="field-hint" id="signup-hint">Use pelo menos 8 caracteres.</span>
+        <label for="signup-confirm" class="login-password-label">Confirmar senha</label>
+        <input id="signup-confirm" type="password" autocomplete="new-password" maxlength="256" placeholder="Repita a senha" required disabled>
+      </div>
+
+      <p id="login-error" class="login-error" role="alert"></p>
+      <button class="submit-button login-submit" id="login-submit" type="submit">
+        <span id="login-action">Entrar no portal</span> <span aria-hidden="true">↗</span>
+      </button>
+      <p class="login-help">
+        <span id="login-question">Ainda não tem conta?</span>
+        <button id="login-switch" type="button" aria-controls="signup-department-field signup-fields" aria-expanded="false">Criar conta</button>
+      </p>
+    </form>
+  </section>
+
+  <div class="app" id="app-shell" inert>
+    <aside class="sidebar" id="sidebar" aria-label="Menu lateral">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">✳</span>
+        <span class="brand-text">Centro<small>PORTAL DE SUPORTE</small></span>
+        <button class="close sidebar-close" id="sidebar-close" type="button" aria-label="Fechar menu">×</button>
+      </div>
+
+      <div class="nav-label" aria-hidden="true">ÁREA DE TRABALHO</div>
+      <nav class="sidebar-nav" aria-label="Navegação principal">
+        <button class="nav-item active" id="nav-overview" type="button" title="Visão geral" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">▦</span>
+          <span class="nav-text">Visão geral</span>
+        </button>
+        <button class="nav-item" id="nav-tickets" type="button" title="Histórico de chamados" hidden>
+          <span class="nav-icon" aria-hidden="true">▤</span>
+          <span class="nav-text">Histórico de chamados</span>
+        </button>
+        <button class="nav-item" id="nav-admin" type="button" title="Administração" hidden>
+          <span class="nav-icon" aria-hidden="true">⚙</span>
+          <span class="nav-text">Administração</span>
+        </button>
+      </nav>
+
+      <div class="profile">
+        <span class="avatar" id="profile-avatar" aria-hidden="true">TI</span>
+        <div class="profile-info">
+          <strong id="profile-role">Colaborador</strong>
+          <small id="profile-name"></small>
+        </div>
+        <details class="profile-menu" id="profile-menu">
+          <summary aria-label="Opções do usuário">•••</summary>
+          <button type="button" id="logout-button">Sair da conta</button>
+        </details>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="sidebar">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+        <div class="top-actions">
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ativar tema escuro" aria-pressed="false">
+            <span class="theme-icon" aria-hidden="true">☾</span>
+            <span class="theme-label">Modo escuro</span>
+          </button>
+          <button class="notification-button" id="notification-button" type="button" aria-label="Notificações" aria-haspopup="dialog">
+            <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+              <path d="M10 21h4"/>
+            </svg>
+            <span id="notification-count" hidden></span>
+          </button>
+          <button class="top-new" type="button" data-new>
+            <span aria-hidden="true">＋</span>
+            <span>Novo<em class="desktop-only"> chamado</em></span>
+          </button>
+        </div>
+      </header>
+
+      <div class="sync-warning" id="sync-warning" role="status" hidden>
+        A lista pode estar desatualizada. Vamos tentar novamente.
+        <button type="button" id="sync-retry" class="outline-button">Atualizar agora</button>
+      </div>
+      <div class="content" id="workspace-content">
+        <div class="heading">
+          <div>
+            <div class="eyebrow"><span aria-hidden="true"></span> CENTRAL DE ATENDIMENTO</div>
+            <h1>Olá, como podemos ajudar?</h1>
+            <p>Acompanhe suas solicitações e conte com a gente para resolver.</p>
+          </div>
+          <div class="date-label" id="today"></div>
+        </div>
+
+        <div class="section-title" id="stats-title" hidden>
+          <div><h2>Resumo dos atendimentos</h2></div>
+        </div>
+        <section class="stats" id="stats-panel" hidden aria-label="Resumo dos chamados">
+          <div class="stat">
+            <div class="stat-head">Total de chamados <span class="stat-icon neutral" aria-hidden="true">▤</span></div>
+            <strong id="total">0</strong>
+            <small>Cancelados · <span id="canceled">0</span></small>
+          </div>
+          <div class="stat">
+            <div class="stat-head">Em aberto <span class="stat-icon amber" aria-hidden="true">◷</span></div>
+            <strong id="open">0</strong>
+            <small>Aguardando atendimento</small>
+          </div>
+          <div class="stat">
+            <div class="stat-head">Em andamento <span class="stat-icon blue" aria-hidden="true">↗</span></div>
+            <strong id="progress">0</strong>
+            <small>Sendo tratados pela equipe</small>
+          </div>
+          <div class="stat">
+            <div class="stat-head">Concluídos <span class="stat-icon green" aria-hidden="true">✓</span></div>
+            <strong id="done">0</strong>
+            <small>Solicitações resolvidas</small>
+          </div>
+        </section>
+
+        <section class="collab-home" id="collab-home" hidden aria-label="Ações do colaborador">
+          <div class="collab-card">
+            <h2>Precisa de suporte?</h2>
+            <p>Abra um chamado para a equipe de TI<span id="collab-history-hint" hidden> ou consulte o histórico das suas solicitações</span>.</p>
+            <div class="collab-actions">
+              <button class="submit-button" type="button" data-new><span aria-hidden="true">＋</span> Abrir chamado</button>
+              <button class="outline-button" type="button" id="collab-history-btn" hidden><span aria-hidden="true">▤</span> Histórico de chamados</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="tickets" id="tickets" hidden>
+          <div class="tickets-heading">
+            <div>
+              <h2><span id="tickets-title">Chamados ativos</span> <span id="count">0</span></h2>
+              <p id="tickets-description">Gerencie e acompanhe suas solicitações.</p>
+            </div>
+            <button class="outline-button" type="button" data-new><span aria-hidden="true">＋</span> Novo chamado</button>
+          </div>
+
+          <div class="filters">
+            <label class="search">
+              <span aria-hidden="true">⌕</span>
+              <input id="search" type="search" maxlength="120" placeholder="Buscar por título ou protocolo..." aria-label="Buscar chamados">
+            </label>
+            <label class="filter-label" id="status-filter-wrap">
+              <span class="sr-only">Filtrar por status</span>
+              <select id="status-filter">
+                <option value="">Todos os status</option>
+                <option value="Aberto">Aberto</option>
+                <option value="Em andamento">Em andamento</option>
+                <option value="Concluído">Concluído</option>
+              </select>
+            </label>
+            <label class="filter-label">
+              <span class="sr-only">Filtrar por categoria</span>
+              <select id="category-filter">
+                <option value="">Todas as categorias</option>
+                <option>Suporte técnico</option>
+                <option>Equipamentos</option>
+                <option>Acessos e sistemas</option>
+                <option>Outros</option>
+              </select>
+            </label>
+            <label class="filter-label" id="assignment-filter-wrap" hidden>
+              <span class="sr-only">Filtrar por responsável</span>
+              <select id="assignment-filter">
+                <option value="">Toda a equipe</option>
+                <option value="mine">Meus atendimentos</option>
+                <option value="free">Sem responsável</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>CHAMADO</th>
+                  <th>SOLICITANTE</th>
+                  <th>CATEGORIA</th>
+                  <th>PRIORIDADE</th>
+                  <th>STATUS</th>
+                  <th>DATA</th>
+                  <th><span class="sr-only">Ações</span></th>
+                </tr>
+              </thead>
+              <tbody id="ticket-list"></tbody>
+            </table>
+            <div class="empty" id="empty" hidden>
+              <div aria-hidden="true">▤</div>
+              <strong>Nenhum chamado encontrado</strong>
+              <p>Abra um chamado ou ajuste os filtros para encontrar o que procura.</p>
+            </div>
+          </div>
+
+          <div class="table-footer">
+            <span id="showing" role="status">Carregando chamados…</span>
+            <div class="pagination">
+              <label>Por página
+                <select id="page-size" aria-label="Chamados por página">
+                  <option>10</option>
+                  <option>25</option>
+                  <option>50</option>
+                </select>
+              </label>
+              <nav aria-label="Páginas de chamados">
+                <button id="page-prev" type="button" aria-label="Página anterior" disabled>‹</button>
+                <span id="page-current" class="tabular">1 de 1</span>
+                <button id="page-next" type="button" aria-label="Próxima página" disabled>›</button>
+              </nav>
+            </div>
+          </div>
+        </section>
+
+        <footer><span>Centro © <span id="copyright-year">2026</span></span></footer>
+      </div>
+
+      <section class="content admin-page" id="admin-page" hidden aria-labelledby="admin-title">
+        <div class="heading">
+          <div>
+            <div class="eyebrow">ADMINISTRAÇÃO</div>
+            <h1 id="admin-title">Painel administrativo</h1>
+            <p>Gerencie usuários e acompanhe as atividades do sistema.</p>
+          </div>
+        </div>
+
+        <div class="admin-tabs" role="tablist" aria-label="Seções da administração">
+          <button type="button" class="admin-tab active" role="tab" id="tab-summary" data-admin-tab="summary" aria-selected="true" aria-controls="panel-summary">Visão geral</button>
+          <button type="button" class="admin-tab" role="tab" id="tab-users" data-admin-tab="users" aria-selected="false" aria-controls="panel-users">Usuários e cargos</button>
+          <button type="button" class="admin-tab" role="tab" id="tab-history" data-admin-tab="history" aria-selected="false" aria-controls="panel-history">Histórico de eventos</button>
+          <button type="button" class="admin-tab" role="tab" id="tab-logs" data-admin-tab="logs" aria-selected="false" aria-controls="panel-logs">Logs de atividade</button>
+        </div>
+
+        <p id="admin-error" role="alert"></p>
+
+        <section class="admin-section" id="panel-summary" role="tabpanel" aria-labelledby="tab-summary" data-admin-section="summary">
+          <h2>Resumo de usuários</h2>
+          <div class="admin-summary" id="admin-summary"></div>
+        </section>
+
+        <section class="admin-section" id="panel-users" role="tabpanel" aria-labelledby="tab-users" data-admin-section="users" hidden>
+          <h2>Usuários e cargos</h2>
+          <p class="admin-note">Cadastre novos usuários e altere o cargo de cada conta.</p>
+          <form id="admin-create-user" class="admin-create-user">
+            <h3>Novo usuário</h3>
+            <div class="form-grid">
+              <label>Nome de usuário
+                <input name="usuario" required maxlength="100" autocomplete="off" placeholder="Ex.: maria.silva">
+              </label>
+              <label>Setor
+                <input name="setor" required maxlength="100" autocomplete="off" placeholder="Ex.: Financeiro">
+              </label>
+              <label class="full">Cargo
+                <select name="cargo">
+                  <option value="colaborador" selected>Colaborador</option>
+                  <option value="admin">Administrador</option>
+                </select>
+              </label>
+              <label>Senha
+                <input name="senha" type="password" required minlength="8" maxlength="256" autocomplete="new-password" placeholder="Mínimo de 8 caracteres">
+              </label>
+              <label>Confirmar senha
+                <input name="confirmacao" type="password" required minlength="8" maxlength="256" autocomplete="new-password" placeholder="Repita a senha">
+              </label>
+            </div>
+            <div class="admin-form-actions">
+              <button type="submit" class="submit-button"><span aria-hidden="true">＋</span> Criar usuário</button>
+            </div>
+          </form>
+          <div id="admin-users" class="admin-users"></div>
+        </section>
+
+        <section class="admin-section" id="panel-history" role="tabpanel" aria-labelledby="tab-history" data-admin-section="history" hidden>
+          <div id="history-browser">
+            <h2>Histórico de eventos</h2>
+            <p class="admin-note">Selecione um chamado ativo ou concluído para consultar os eventos.</p>
+            <label class="search">
+              <span aria-hidden="true">⌕</span>
+              <input type="search" id="history-search" maxlength="120" placeholder="Buscar por protocolo, título, solicitante ou técnico" aria-label="Buscar chamado no histórico de eventos">
+            </label>
+            <div id="history-tickets"></div>
+            <div class="table-footer">
+              <span id="history-results" role="status"></span>
+              <div class="pagination">
+                <nav aria-label="Páginas do histórico de eventos">
+                  <button type="button" id="history-prev" aria-label="Página anterior" disabled>‹</button>
+                  <span id="history-page" class="tabular"></span>
+                  <button type="button" id="history-next" aria-label="Próxima página" disabled>›</button>
+                </nav>
+              </div>
+            </div>
+          </div>
+          <div id="ticket-history" hidden>
+            <button type="button" id="history-back">← Voltar à lista</button>
+            <h2 id="history-title" tabindex="-1"></h2>
+            <p class="admin-note" id="history-meta"></p>
+            <p id="history-partial" hidden>Histórico parcial. Algumas mudanças de status ocorreram antes do início do registro.</p>
+            <ol id="history-events" aria-label="Eventos mais recentes primeiro"></ol>
+            <button type="button" id="history-more" hidden>Ver eventos anteriores</button>
+            <p id="history-more-error" class="field-hint" role="alert" hidden></p>
+          </div>
+          <p id="history-error" role="alert" hidden></p>
+        </section>
+
+        <section class="admin-section" id="panel-logs" role="tabpanel" aria-labelledby="tab-logs" data-admin-section="logs" hidden>
+          <h2>Logs de atividade</h2>
+          <p class="admin-note">Últimos 200 registros de acesso e administração.</p>
+          <div id="admin-logs" class="admin-logs"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="ticket-dialog" aria-labelledby="new-ticket-title">
+    <form id="ticket-form">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">CENTRAL DE ATENDIMENTO</span>
+          <h2 id="new-ticket-title">Novo chamado</h2>
+          <p>Conte para nós como podemos ajudar.</p>
+        </div>
+        <button class="close" type="button" data-close aria-label="Fechar">×</button>
+      </div>
+      <div class="form-grid">
+        <label>Seu nome
+          <input name="requester" required maxlength="100" placeholder="Ex.: Ana Oliveira">
+        </label>
+        <label>Setor
+          <input name="department" required maxlength="100" placeholder="Ex.: Financeiro">
+        </label>
+        <label class="full">Título do chamado
+          <input name="title" required maxlength="120" placeholder="Ex.: Preciso de um novo mouse">
+        </label>
+        <label>Categoria
+          <select name="category" required>
+            <option value="">Selecione</option>
+            <option>Suporte técnico</option>
+            <option>Equipamentos</option>
+            <option>Acessos e sistemas</option>
+            <option>Outros</option>
+          </select>
+        </label>
+        <label>Prioridade
+          <select name="priority">
+            <option>Baixa</option>
+            <option selected>Normal</option>
+            <option>Alta</option>
+          </select>
+        </label>
+        <label class="full">Descrição
+          <textarea name="description" required maxlength="2000" rows="4" placeholder="Descreva sua necessidade com detalhes"></textarea>
+        </label>
+        <div class="attachment-picker full" id="ticket-picker"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="outline-button" data-close>Cancelar</button>
+        <button class="submit-button" type="submit">Abrir chamado <span aria-hidden="true">↗</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="detail-dialog" aria-labelledby="detail-title">
+    <div id="detail-loading" class="modal-header" hidden>
+      <span role="status">Carregando chamado…</span>
+      <button class="close" type="button" data-close aria-label="Fechar">×</button>
+    </div>
+    <div class="modal-header">
+      <div>
+        <div class="detail-eyebrow-row">
+          <span class="eyebrow ticket-id" id="detail-id"></span>
+          <span class="badge" id="detail-status-badge"></span>
+          <span class="assignee-pill" id="detail-assignee" hidden></span>
+        </div>
+        <h2 id="detail-title"></h2>
+        <p id="detail-meta"></p>
+      </div>
+      <button class="close" type="button" data-close aria-label="Fechar">×</button>
+    </div>
+    <div class="detail-body">
+      <div>
+        <small>DESCRIÇÃO</small>
+        <p id="detail-description"></p>
+        <div id="detail-attachments" hidden></div>
+        <p id="detail-cancellation" role="status" hidden></p>
+      </div>
+      <section id="assignment-control" hidden>
+        <div>
+          <small>RESPONSÁVEL</small>
+          <strong id="assignment-current"></strong>
+        </div>
+        <button type="button" class="outline-button" id="assign-ticket" aria-haspopup="dialog">Atribuir técnico</button>
+        <span id="assignment-feedback" class="field-hint" role="status"></span>
+      </section>
+      <label id="status-control">Atualizar status
+        <select id="detail-status">
+          <option value="Aberto">Aberto</option>
+          <option value="Em andamento">Em andamento</option>
+          <option value="Concluído">Concluído</option>
+        </select>
+      </label>
+      <section class="chat" aria-labelledby="chat-title">
+        <h3 id="chat-title">Conversa do chamado</h3>
+        <button type="button" id="chat-more" hidden>Ver mensagens anteriores</button>
+        <p id="chat-more-error" class="field-hint" role="alert" hidden></p>
+        <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+        <form id="chat-form">
+          <label for="chat-message">Mensagem</label>
+          <textarea id="chat-message" rows="3" maxlength="2000" required placeholder="Escreva sua mensagem..."></textarea>
+          <div class="attachment-picker" id="chat-picker"></div>
+          <button type="submit" class="submit-button">Enviar mensagem</button>
+        </form>
+      </section>
+    </div>
+    <div class="modal-footer">
+      <button class="danger-button" id="cancel-ticket" type="button" hidden>Cancelar chamado</button>
+      <button class="outline-button" type="button" data-close>Fechar</button>
+      <button class="outline-button" id="save-status" type="button">Salvar alteração</button>
+      <button class="submit-button" id="accept-ticket" type="button">Aceitar chamado</button>
+      <button class="submit-button" id="resolve-ticket" type="button">Marcar como resolvido</button>
+    </div>
+  </dialog>
+
+  <dialog id="assignment-dialog" aria-labelledby="assignment-title">
+    <form id="assignment-form">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow" id="assignment-id"></span>
+          <h2 id="assignment-title">Atribuir técnico</h2>
+        </div>
+        <button type="button" class="close" aria-label="Fechar" data-close>×</button>
+      </div>
+      <div class="form-grid">
+        <p class="full field-hint" id="assignment-help"></p>
+        <label class="full">Novo responsável
+          <select required id="assignment-select"></select>
+        </label>
+        <label class="full">Motivo interno (opcional)
+          <textarea id="assignment-reason" rows="3" maxlength="300" placeholder="Exibido apenas no histórico da TI"></textarea>
+        </label>
+        <div role="status" id="assignment-message" class="full field-hint"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="outline-button" data-close>Cancelar</button>
+        <button type="submit" id="assignment-submit" class="submit-button" disabled>Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="image-dialog" aria-labelledby="image-title">
+    <div class="modal-header">
+      <h2 id="image-title"></h2>
+      <button class="close" type="button" data-close aria-label="Fechar imagem">×</button>
+    </div>
+    <img id="image-original" alt="">
+    <div id="image-error" role="alert" hidden>Não foi possível carregar a imagem.</div>
+    <div class="modal-footer">
+      <a class="outline-button" id="image-download" download>Baixar imagem</a>
+    </div>
+  </dialog>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="modal-header">
+      <div>
+        <span class="eyebrow">CONFIRMAÇÃO</span>
+        <h2 id="confirm-title">Cancelar chamado?</h2>
+      </div>
+      <button class="close" type="button" id="confirm-close" aria-label="Fechar">×</button>
+    </div>
+    <div class="confirm-message">
+      <p id="confirm-message"></p>
+      <label>Motivo (opcional)
+        <textarea id="cancel-reason" maxlength="300" rows="3" aria-describedby="cancel-hint"></textarea>
+      </label>
+      <small id="cancel-hint">O solicitante e a equipe de TI poderão ver o motivo.</small>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="outline-button" id="confirm-cancel">Voltar</button>
+      <button type="button" class="danger-button confirm-danger" id="confirm-accept">Cancelar chamado</button>
+    </div>
+  </dialog>
+
+  <dialog id="notifications-dialog" aria-labelledby="notifications-title">
+    <div class="modal-header">
+      <div>
+        <span class="eyebrow">CENTRAL DE ATENDIMENTO</span>
+        <h2 id="notifications-title">Notificações</h2>
+        <p>Atualizações dos seus chamados.</p>
+      </div>
+      <button class="close" type="button" data-close aria-label="Fechar">×</button>
+    </div>
+    <p id="notices-error" class="field-hint" role="alert" hidden></p>
+    <div id="notifications-list" class="notifications-list"></div>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="./js/local.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Segredos e variáveis locais
+.env
+.env.*
+
+# Bancos locais e arquivos de migração
+legado/
+*.db
+*.sqlite
+*.sqlite3
+exportacao.json
+*.dump
+*.dump.sha256
+backups/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
